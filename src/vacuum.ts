@@ -133,7 +133,7 @@ export class FlatwhiteVacuumCard extends HTMLElement {
 
     const roomsHead = el('div', 'rooms-head');
     this.nodes.roomsHint = el('span', 'hint');
-    this.nodes.clear = el('button', 'clear', 'Clear');
+    this.nodes.clear = el('button', 'clear', 'Clear selection');
     (this.nodes.clear as HTMLButtonElement).type = 'button';
     this.nodes.clear.addEventListener('click', () => { this.selected.clear(); this.update(); });
     roomsHead.append(this.nodes.roomsHint, this.nodes.clear);

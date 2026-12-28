@@ -1,5 +1,5 @@
 import { uiLocale, bindTranslation, t as translate, setLocale } from './i18n';
-import { el, icon, connected, emitError, setChildren, setText, type Hass, type Entity } from './types';
+import { el, icon, connected, emitError, setChildren, setText, setAttr, type Hass, type Entity } from './types';
 import {wallboxReading,type ChargerContext} from './car-charger';
 import {powerLabel} from './energy-sources';
 import css from './tesla.css' with { type: 'text' };
@@ -173,7 +173,7 @@ export class FlatwhiteTeslaCard extends HTMLElement {
       this.root.replaceChildren(); this.nodes = {}; this.actionButtons = {};
       const style = el('style'); style.textContent = css;
       this.fleet = el('div', 'fleet');
-      const tabs = el('div', 'car-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Cars');
+      const tabs = el('div', 'car-tabs'); tabs.setAttribute('role', 'tablist'); setAttr(tabs, 'aria-label', 'Cars');
       const panels = el('div', 'car-panels'); this.fleet.append(tabs, panels); this.root.append(style, this.fleet);
       let start: { x:number; y:number } | undefined;
       // Swipe only the photo/stats area; never turn a control gesture into a car change.

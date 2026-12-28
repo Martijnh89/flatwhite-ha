@@ -1,7 +1,8 @@
 import { extraFrench, translatePattern } from './fr';
+import { extraDutch, translateDutchPattern } from './nl';
 /**
  * Lightweight UI localisation. Home Assistant's document language is preferred; browser language
- * is the fallback. A user override can be set with localStorage key `flatwhite-language` (fr/en/auto).
+ * is the fallback. A user override can be set with localStorage key `flatwhite-language` (fr/nl/en/auto).
  */
 export const FR: Record<string, string> = {
   'Unavailable':'Indisponible','Off':'Éteint','On':'Allumé','Home':'Maison','Home Assistant':'Home Assistant',
@@ -10,7 +11,7 @@ export const FR: Record<string, string> = {
   'Printer':'Imprimante 3D','Network':'Réseau','Electricity':'Électricité','Energy':'Énergie','Weather':'Météo',
   'Happening now':'En cours','All quiet':'Tout est calme','All lights are off':'Toutes les lumières sont éteintes',
   'All lights on':'Toutes les lumières allumées','No lights on':'Aucune lumière allumée','Customise':'Personnaliser',
-  'Customising':'Personnalisation','Done':'Terminé','Cancel':'Annuler','Close':'Fermer','Confirm':'Confirmer',
+  'Customising':'Personnalisation','Done':'Terminé','Cancel':'Annuler','Close':'Fermer','Clear selection':'Effacer la sélection','Confirm':'Confirmer',
   'Discard':'Abandonner','Discard changes?':'Abandonner les modifications ?','Keep editing':'Continuer les modifications',
   'Appearance':'Apparence','Change appearance':'Modifier l’apparence','Close appearance settings':'Fermer les paramètres d’apparence',
   'Automatic (Home Assistant)':'Automatique (Home Assistant)','Auto':'Auto','Name':'Nom','Icon':'Icône','Hide':'Masquer',
@@ -39,6 +40,7 @@ export const FR: Record<string, string> = {
   'Liquid Glass':'Liquid Glass','Appearance saves on this browser. Configure the power entity in the card editor.':'L’apparence est enregistrée dans ce navigateur. Configurez l’entité d’alimentation dans l’éditeur de carte.'
   ,...extraFrench
 };
+export const NL: Record<string, string> = { ...extraDutch };
 let homeAssistantLocale: string | undefined;
 const localeListeners = new Set<() => void>();
 export function onLanguageChange(listener: () => void) { localeListeners.add(listener); }
@@ -51,19 +53,19 @@ export function setLocale(locale?: string) {
   }
 }
 // Read once: flatwhiteSetLanguage reloads the page, and t() runs on every label update.
-function readOverride(): 'fr'|'en'|'auto' {
-  try { const v=localStorage.getItem('flatwhite-language'); if(v==='fr'||v==='en') return v; } catch {}
+function readOverride(): 'fr'|'nl'|'en'|'auto' {
+  try { const v=localStorage.getItem('flatwhite-language'); if(v==='fr'||v==='nl'||v==='en') return v; } catch {}
   return 'auto';
 }
 let override = readOverride();
-function storedOverride(): 'fr'|'en'|'auto' { return override; }
+function storedOverride(): 'fr'|'nl'|'en'|'auto' { return override; }
 /** Re-reads the saved override. Only tests need this; the page reloads when it changes. */
 export function reloadOverride() { override = readOverride(); }
-export function language(): 'fr'|'en' {
+export function language(): 'fr'|'nl'|'en' {
   const o=storedOverride();
   if(o!=='auto') return o;
   const lang=(homeAssistantLocale || document.documentElement.lang || navigator.language || 'en').toLowerCase();
-  return lang.startsWith('fr') ? 'fr' : 'en';
+  return lang.startsWith('fr') ? 'fr' : lang.startsWith('nl') ? 'nl' : 'en';
 }
 /** The locale for dates and numbers. A language override keeps the regional variant when it matches (en-GB stays en-GB). */
 export function uiLocale(locale?: string): string {
@@ -71,7 +73,7 @@ export function uiLocale(locale?: string): string {
   const auto = locale || homeAssistantLocale || document.documentElement.lang || navigator.language;
   return chosen === 'auto' || (auto || '').toLowerCase().startsWith(chosen) ? auto : chosen;
 }
-// French forms already worked out. Labels repeat on every Home Assistant update, and a miss runs every pattern.
+// Translated forms already worked out. Labels repeat on every Home Assistant update, and a miss runs every pattern.
 const french = new Map<string, string>();
 function toFrench(value: string): string {
   const known = french.get(value);
@@ -82,8 +84,19 @@ function toFrench(value: string): string {
   french.set(value, translated);
   return translated;
 }
+const dutch = new Map<string, string>();
+function toDutch(value: string): string {
+  const known = dutch.get(value);
+  if (known !== undefined) return known;
+  let translated = NL[value] ?? translateDutchPattern(value);
+  if (translated === undefined) translated = value.includes(' · ') ? value.split(' · ').map(toDutch).join(' · ') : value;
+  if (dutch.size > 2000) dutch.clear();
+  dutch.set(value, translated);
+  return translated;
+}
 export function t(value: string): string {
-  return language() === 'fr' ? toFrench(value) : value;
+  const lang = language();
+  return lang === 'fr' ? toFrench(value) : lang === 'nl' ? toDutch(value) : value;
 }
 
 // Static labels can be created before Home Assistant supplies its locale.
@@ -93,8 +106,8 @@ const byNode = new WeakMap<Element, Map<string, Binding>>();
 const cleanup = new FinalizationRegistry<Binding>(binding => bindings.delete(binding));
 export function bindTranslation(node: Element, source: string, attribute?: string) {
   const rendered = t(source);
-  // Names, numbers and anything else with no French form never change language: no need to track them.
-  if (!byNode.has(node) && toFrench(source) === source) {
+  // Names, numbers and anything else with no translation never change language: no need to track them.
+  if (!byNode.has(node) && toFrench(source) === source && toDutch(source) === source) {
     if (attribute) { if (node.getAttribute(attribute) !== rendered) node.setAttribute(attribute, rendered); }
     else if (node.textContent !== rendered) node.textContent = rendered;
     return rendered;
@@ -131,7 +144,7 @@ function refreshBindings() {
   }
 }
 export function installLanguageControl() {
-  (window as any).flatwhiteSetLanguage = (lang: 'fr'|'en'|'auto') => {
+  (window as any).flatwhiteSetLanguage = (lang: 'fr'|'nl'|'en'|'auto') => {
     try { if(lang==='auto') localStorage.removeItem('flatwhite-language'); else localStorage.setItem('flatwhite-language',lang); } catch {}
     window.location.reload();
   };

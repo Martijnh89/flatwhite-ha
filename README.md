@@ -87,17 +87,18 @@ Flatwhite is the opposite trade:
 
 ## Language
 
-Flatwhite speaks English and French. It follows your Home Assistant language, then the browser's; any other language shows English.
+Flatwhite speaks English, French and Dutch. It follows your Home Assistant language, then the browser's; any other language shows English.
 
 To pick a language on one browser, run this in its developer console (the page reloads):
 
 ```js
 window.flatwhiteSetLanguage('fr')   // French
+window.flatwhiteSetLanguage('nl')   // Dutch
 window.flatwhiteSetLanguage('en')   // English
 window.flatwhiteSetLanguage('auto') // Follow Home Assistant, then the browser
 ```
 
-The French covers the shared labels, controls and status messages. Some card-specific text may still be in English.
+The French and Dutch translations cover the shared labels, controls and status messages. Some card-specific text may still be in English.
 
 ## Install
 

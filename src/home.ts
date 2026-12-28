@@ -1,4 +1,4 @@
-import {uiLocale,bindTranslation,setLocale} from './i18n';
+import {uiLocale,bindTranslation,setLocale,t} from './i18n';
 import {clearStoredEdits,CustomiseSession,customiseChrome,editsKey,placementState,saveCustomise,sessionStore,storedEdits,storeEdits} from './customise-mode';
 import {CARD_KEYS,customiseRooms,type ApplianceKey,isDefaultOverviewOrder,overviewHidden,overviewOrder,withoutHidden,type CardKey,type CustomiseConfig,type Room} from './customise';
 import { lens } from './lens';
@@ -37,10 +37,10 @@ export class FlatwhiteHomeCard extends HTMLElement {
   private climateControls = new ClimateControls(
     () => this.data,
     () => { if(this.climateSection && this.data) this.climateSection.data = this.data; },
-    message => { this.nodes.error.textContent = message; this.nodes.error.hidden = false; },
+    message => { setText(this.nodes.error, message); this.nodes.error.hidden = false; },
   );
   static getStubConfig(){return {};}
-  setConfig(config:HomeConfig){if(config.car&&(typeof config.car.device!=='string'||!config.car.device.trim()))throw new Error('car.device must be a Home Assistant device ID');if(config.effects&&config.effects!=='reduced')throw new Error('effects must be "reduced" when set');setPhotoBase(config.photos);this.selectedCar='';this.selectedCameras={};this.userConfig={...config};this.config=this.resolve(this.live());this.selectedMedia=this.config.media?.[0]?.entity||'';this.revision='';this.build();this.update();}
+  setConfig(config:HomeConfig){if(config.car&&(typeof config.car.device!=='string'||!config.car.device.trim()))throw new Error(t('car.device must be a Home Assistant device ID'));if(config.effects&&config.effects!=='reduced')throw new Error(t('effects must be "reduced" when set'));setPhotoBase(config.photos);this.selectedCar='';this.selectedCameras={};this.userConfig={...config};this.config=this.resolve(this.live());this.selectedMedia=this.config.media?.[0]?.entity||'';this.revision='';this.build();this.update();}
   /** Home Assistant sets these on cards in the card editor's preview and while the dashboard is being edited: no Customise there. */
   set preview(value:boolean){if(this.inPreview===!!value)return;this.inPreview=!!value;this.build();this.update()}
   get preview(){return this.inPreview}

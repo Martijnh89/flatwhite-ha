@@ -1,4 +1,5 @@
-import { el, icon, connected, emitError, setChildren, setText, moreInfo, type Hass, type Entity } from './types';
+import { t as translate, setLocale } from './i18n';
+import { el, icon, connected, emitError, setChildren, setText, setAttr, moreInfo, type Hass, type Entity } from './types';
 import { normalizeCamera, type ResolvedCameraConfig } from './camera-discovery';
 import css from './camera.css' with { type: 'text' };
 import glass from './glass.css' with { type: 'text' };
@@ -107,7 +108,7 @@ export class FlatwhiteCameraCard extends HTMLElement {
   attributeChangedCallback() { this.applyAppearance(); }
 
   setConfig(config: CameraConfig) {
-    if (!config.cameras?.length && !config.prefix && !config.entity?.startsWith('camera.')) throw new Error('Set a camera entity or Tapo prefix.');
+    if (!config.cameras?.length && !config.prefix && !config.entity?.startsWith('camera.')) throw new Error(translate('Set a camera entity or Tapo prefix.'));
     this.input = { ...config };
     this.config = normalizeCamera(this.data, config);
     this.childrenCards = []; this.tabs = []; this.selected = 0;
@@ -118,7 +119,7 @@ export class FlatwhiteCameraCard extends HTMLElement {
     this.build();
     this.update();
   }
-  set hass(value: Hass) { this.data = value; this.config = normalizeCamera(value, this.input); this.update(); }
+  set hass(value: Hass) { setLocale(value.locale?.language); this.data = value; this.config = normalizeCamera(value, this.input); this.update(); }
   get hass() { return this.data as Hass; }
   connectedCallback() {
     this.build();
@@ -191,12 +192,12 @@ export class FlatwhiteCameraCard extends HTMLElement {
     const controls = el('div', 'controls');
     const pad = el('div', 'pad');
     pad.setAttribute('role', 'group');
-    pad.setAttribute('aria-label', 'Pan and tilt');
+    setAttr(pad, 'aria-label', 'Pan and tilt');
     for (const [dir, label, glyph] of MOVES) {
       const b = el('button', `move move-${dir}`);
       b.type = 'button';
-      b.setAttribute('aria-label', label);
-      b.title = label;
+      setAttr(b, 'aria-label', label);
+      setAttr(b, 'title', label);
       b.dataset.dir = dir;
       b.append(icon(glyph));
       b.addEventListener('click', () => void this.call(`move-${dir}`, 'button', 'press', { entity_id: this.eid('button', `move_${dir}`) }));
@@ -226,7 +227,7 @@ export class FlatwhiteCameraCard extends HTMLElement {
     detect.append(el('span', 'detect-label', 'Detect'));
     const segs = el('div', 'segmented');
     segs.setAttribute('role', 'radiogroup');
-    segs.setAttribute('aria-label', 'Detect');
+    setAttr(segs, 'aria-label', 'Detect');
     for (const [value, label] of DETECT) {
       const b = el('button', 'segment', label);
       b.type = 'button';
@@ -254,7 +255,7 @@ export class FlatwhiteCameraCard extends HTMLElement {
     const style = el('style'); style.textContent = css + glass;
     const group = el('section', `camera-group ${this.config.layout === 'grid' ? 'camera-grid' : 'camera-tabs'}`);
     this.nodes.card = group;
-    const tabs = el('div', 'camera-tablist'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Cameras');
+    const tabs = el('div', 'camera-tablist'); tabs.setAttribute('role', 'tablist'); setAttr(tabs, 'aria-label', 'Cameras');
     const panels = el('div', 'camera-panels');
     this.config.cameras!.forEach((config, index) => {
       const child = document.createElement(this.localName) as FlatwhiteCameraCard;
@@ -411,7 +412,7 @@ export class FlatwhiteCameraCard extends HTMLElement {
     n.privacy.classList.toggle('on', privacy);
     setText(n.privacy.querySelector('.privacy-label')!, privacy ? 'Private' : 'Privacy');
     n.privacy.setAttribute('aria-pressed', String(privacy));
-    n.privacy.setAttribute('aria-label', privacy ? 'Privacy mode is on. Turn it off' : 'Turn privacy mode on');
+    setAttr(n.privacy, 'aria-label', privacy ? 'Privacy mode is on. Turn it off' : 'Turn privacy mode on');
     // An offline camera can't change its privacy mode.
     (n.privacy as HTMLButtonElement).disabled = !connected(this.data) || !cam || cam.state === 'unavailable' || (!!this.busy && this.busy !== 'privacy');
 

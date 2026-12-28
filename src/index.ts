@@ -35,7 +35,7 @@ if(!registry.some((c:any)=>c.type==='flatwhite-camera-card'))registry.push({type
 if(!registry.some((c:any)=>c.type==='flatwhite-weather-card'))registry.push({type:'flatwhite-weather-card',name:'Weather',description:'Now, the next hours and the week as temperature-range bars.',preview:false});
 if(!registry.some((c:any)=>c.type==='flatwhite-home-card'))registry.push({type:'flatwhite-home-card',name:'Flatwhite Home',description:'A personal Home Assistant dashboard with rooms, lights, listening and coffee.',preview:false});
 
-// Optional manual language override: window.flatwhiteSetLanguage('fr'|'en'|'auto').
+// Optional manual language override: window.flatwhiteSetLanguage('fr'|'nl'|'en'|'auto').
 const descriptions = registry.filter((c: any) => c.type?.startsWith('flatwhite-')).map((c: any) => ({ card: c, name: c.name, description: c.description }));
 const translateDescriptions = () => {
   for (const { card, name, description } of descriptions) {

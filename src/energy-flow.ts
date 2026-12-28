@@ -19,7 +19,7 @@ export class EnergyFlow {
   private generation = 0;
   private cache = new Map<string, { series?: EnergySeries; error?: string; at: number; pending?: boolean }>();
   constructor() {
-    this.element.setAttribute('aria-label', 'Energy sources');
+    setAttr(this.element, 'aria-label', 'Energy sources');
     const head = el('div', 'flow-heading'); head.append(el('h3', '', 'Power now'));
     this.nodes.status = el('span', 'flow-status'); head.append(this.nodes.status);
     const map = el('div', 'flow-map');

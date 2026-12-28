@@ -144,7 +144,7 @@ describe('Camera card', () => {
     document.body.append(card);
     card.visible = visible;
     card.hass = hass;
-    return { card, calls, root: card.shadowRoot as ShadowRoot };
+    return { card, calls, hass, root: card.shadowRoot as ShadowRoot };
   };
   const q = (root: ShadowRoot, sel: string) => root.querySelector<HTMLElement>(sel)!;
 
@@ -219,6 +219,19 @@ describe('Camera card', () => {
   test('an offline camera\'s privacy button is disabled', () => {
     const { root } = setup({ 'camera.garden_hd_stream': 'unavailable' });
     expect((q(root, '.privacy') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  test('renders Dutch status and accessibility labels', () => {
+    const { card, root, hass } = setup({ 'switch.garden_privacy': 'on' });
+    card.hass = { ...hass, locale: { language: 'nl-NL' } };
+    expect(q(root, '.status').textContent).toBe('Privacymodus aan');
+    expect(q(root, '.veil-text').textContent).toBe('Privacymodus is aan');
+    expect(q(root, '.privacy-label').textContent).toBe('Privé');
+    expect(q(root, '.privacy').getAttribute('aria-label')).toBe('Privacymodus is aan. Zet deze uit');
+    expect(q(root, '.pad').getAttribute('aria-label')).toBe('Draaien en kantelen');
+    expect(q(root, '.move-up').getAttribute('aria-label')).toBe('Kantelen omhoog');
+    expect(q(root, '.detect .segmented').getAttribute('aria-label')).toBe('Detectie');
+    card.hass = { ...hass, locale: { language: 'en-IE' } };
   });
 
   test('any other camera: just the live view', () => {

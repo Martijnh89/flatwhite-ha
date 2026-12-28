@@ -1,4 +1,4 @@
-import {el,button,moreInfo,connected,setText,type Hass,type Entity} from './types';
+import {el,button,moreInfo,connected,setText,setAttr,type Hass,type Entity} from './types';
 
 /** An air conditioner or heat pump (`climate.*`) and the room it is in. */
 export interface Climate {entity:string;name:string;room:string;icon?:string;}
@@ -186,7 +186,7 @@ export class ClimateSection {
       const now = el('div', 'climate-now');
       const modes = el('div', 'climate-modes');
       modes.setAttribute('role', 'group');
-      modes.setAttribute('aria-label', `${name} mode`);
+      setAttr(modes, 'aria-label', `${name} mode`);
       const modeButtons = MODES.map(([mode, name, glyph]) => {
         const control = button(name, glyph, () => controls.mode(entity, mode), 'climate-mode');
         modes.append(control);
@@ -235,7 +235,7 @@ export class ClimateSection {
       tile.now.hidden = current === undefined;
       tile.toggle.disabled = !online || !this.controls.powerAction(entity);
       tile.toggle.setAttribute('aria-pressed', String(on));
-      tile.toggle.setAttribute('aria-label', `Turn ${tile.config.name} ${on ? 'off' : 'on'}`);
+      setAttr(tile.toggle, 'aria-label', `Turn ${tile.config.name} ${on ? 'off' : 'on'}`);
       tile.toggle.title = tile.toggle.getAttribute('aria-label')!;
       for (const item of tile.modes) {
         item.button.hidden = !hvacMode(entity, item.mode);
