@@ -212,6 +212,24 @@ describe('Weather card: an identical update changes no DOM node', async () => {
     expect(root.querySelector('.temp')?.textContent).toBe('12°');
     expect(same(root.querySelectorAll('.day, .hour, .fact'), rows)).toBe(true);
   });
+  test('uses a compact current-day label only in Dutch', async () => {
+    const { setLocale, t } = await import('../src/i18n');
+    const { card, hass, root } = await setup();
+    try {
+      card.hass = { ...hass, locale: { language: 'nl-NL' } };
+      await settle();
+      expect(root.querySelector('.dname')?.textContent).toBe('Nu');
+      expect(t('Today')).toBe('Vandaag');
+      card.hass = { ...hass, locale: { language: 'fr-FR' } };
+      await settle();
+      expect(root.querySelector('.dname')?.textContent).toBe('Aujourd’hui');
+      card.hass = { ...hass, locale: { language: 'en-IE' } };
+      await settle();
+      expect(root.querySelector('.dname')?.textContent).toBe('Today');
+    } finally {
+      setLocale('en');
+    }
+  });
 });
 
 describe('Home card: an identical update changes no DOM node', async () => {

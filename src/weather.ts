@@ -1,4 +1,4 @@
-import { uiLocale, bindTranslation, t as translate, setLocale } from './i18n';
+import { uiLocale, bindTranslation, t as translate, setLocale, language } from './i18n';
 import { el, icon, moreInfo, setAttr, setChildren, setStyleProp, setText, type Hass, type Entity } from './types';
 import css from './weather.css' with { type: 'text' };
 import glass from './glass.css' with { type: 'text' };
@@ -230,6 +230,7 @@ export class FlatwhiteWeatherCard extends HTMLElement {
     const span = Math.max(1, hi - lo);
     const dayFmt = new Intl.DateTimeFormat(this.locale, { weekday: 'short' });
     const current = Number(a.temperature);
+    const currentDayLabel = language() === 'nl' ? 'Now' : 'Today';
     // The rows change with the forecast; the current temperature only moves today's dot (below).
     const daysKey = JSON.stringify([this.locale, Number.isFinite(current), days]);
     setChildren(n.days, daysKey, () => days.map((d, i) => {
@@ -249,7 +250,7 @@ export class FlatwhiteWeatherCard extends HTMLElement {
         bar.append(el('span', 'dot'));
       }
       const rain = (d.precipitation ?? 0) >= 0.5 ? `${Math.round(d.precipitation ?? 0)} mm` : '';
-      row.append(el('span', 'dname', i === 0 ? 'Today' : dayFmt.format(new Date(d.datetime))), g, el('span', 'drain', rain), el('span', 'dlow', `${Math.round(low)}°`), bar, el('span', 'dhigh', `${Math.round(high)}°`));
+      row.append(el('span', 'dname', i === 0 ? currentDayLabel : dayFmt.format(new Date(d.datetime))), g, el('span', 'drain', rain), el('span', 'dlow', `${Math.round(low)}°`), bar, el('span', 'dhigh', `${Math.round(high)}°`));
       return row;
     }));
     const dot = n.days.querySelector<HTMLElement>('.dot');
